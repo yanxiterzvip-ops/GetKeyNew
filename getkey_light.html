@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XILENT CHEATS — Get Key</title>
+<style>
+:root{--red:#ff20c8;--muted:#a99aa0}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#46101e 0%,#160910 40%,#070609 78%);color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:22px}
+.card{width:min(100%,410px);padding:27px 23px 24px;border:1px solid #6d1a5b;border-radius:22px;background:linear-gradient(160deg,#1d0c1aed,#0c090ff5);box-shadow:0 0 45px #ff20c820;text-align:center}
+
+h1{font-size:24px;letter-spacing:3px;margin:8px 0 5px}h1 span{color:var(--red)}.sub{font-size:11px;letter-spacing:2px;color:var(--muted);margin:0 0 23px}
+.status{border:1px solid #54204a;background:#0a080b;border-radius:12px;padding:15px;margin:15px 0;text-align:left}
+.small{font-size:10px;letter-spacing:1.3px;color:#e58bd8}.key{font-size:20px;font-weight:900;letter-spacing:2px;color:#ff63df;word-break:break-all;margin:9px 0}
+.exp{font-size:12px;color:#d8cbd0;line-height:1.6}
+button{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(100deg,#b90088,#ff35d3);color:white;font-weight:900;letter-spacing:1.5px;cursor:pointer;margin-top:10px}
+.note{font-size:11px;color:#a99aa0;line-height:1.6;margin:16px 2px}.back{display:block;color:#ff63df;text-decoration:none;font-size:12px;margin-top:18px}.foot{margin-top:22px;color:#74666d;font-size:10px;letter-spacing:1px}
+
+.loading{position:fixed;inset:0;background:#070609ed;display:none;place-items:center;z-index:99;padding:24px}
+.loading.show{display:grid}.loadbox{width:min(100%,300px);text-align:center;padding:25px 20px;border:1px solid #70205e;border-radius:18px;background:#150a16;box-shadow:0 0 35px #ff20c835}
+.spinner{width:46px;height:46px;border:4px solid #55202d;border-top-color:#ff2449;border-right-color:#ff2449;border-radius:50%;margin:0 auto 17px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loadtitle{font-size:13px;font-weight:900;letter-spacing:2px;color:#fff}.loadsub{font-size:11px;color:#bca6ad;margin-top:8px}
+
+</style></head>
+<body><main class="card">
+<h1>XILENT <span>TEAM</span></h1><p class="sub">DAILY ACCESS KEY</p>
+<div class="status"><div class="small">YOUR ACCESS KEY</div><div class="key" id="key">BELUM ADA KEY</div><div class="exp" id="expiry">Tekan tombol GET KEY untuk membuat access key.</div></div>
+<button id="get">GET KEY</button>
+<button id="copy" style="display:none">COPY KEY</button>
+<p class="note">Satu browser/perangkat hanya mendapat satu key aktif. Key berlaku 24 jam sejak dibuat. Setelah expired, tekan GET KEY untuk menerbitkan key baru.</p>
+<a class="back" href="index.html">← KEMBALI KE LOGIN</a>
+<div class="foot">XILENT CHEATS · KEY ACCESS SYSTEM</div>
+</main>
+
+<div class="loading" id="loading" aria-live="polite">
+ <div class="loadbox">
+  <div class="spinner"></div>
+  <div class="loadtitle">GENERATING ACCESS KEY</div>
+  <div class="loadsub" id="loadsub">Please wait...</div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEVICE_STORE='xc_device_id';
+const KEY_STORE='xc_active_key';
+
+function deviceId(){
+ let id=localStorage.getItem(DEVICE_STORE);
+ if(!id){
+   id='XCDEV-'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
+   localStorage.setItem(DEVICE_STORE,id);
+ }
+ return id;
+}
+function randomKey(){
+ // Random 16-character key generated with the browser cryptographic RNG.
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ const bytes=new Uint8Array(16);
+ crypto.getRandomValues(bytes);
+ return 'XC-'+Array.from(bytes,b=>chars[b%chars.length]).join('');
+}
+function readRecord(){
+ try{return JSON.parse(localStorage.getItem(KEY_STORE)||'null')}catch(e){return null}
+}
+function showRecord(rec){
+ $('key').textContent=rec.key;
+ $('expiry').textContent='Expired: '+new Date(rec.expires).toLocaleString('id-ID')+
+ ' · Berlaku 24 jam sejak dibuat';
+ $('get').textContent='KEY AKTIF';
+ $('copy').style.display='block';
+}
+function issueKey(){
+ const btn=$('get');
+ if(btn.disabled) return;
+ btn.disabled=true;
+ btn.textContent='PROCESSING...';
+ $('loading').classList.add('show');
+ $('loadsub').textContent='Memeriksa perangkat dan masa aktif key...';
+ setTimeout(()=>{
+   const dev=deviceId(), now=Date.now();
+   let rec=readRecord();
+   // Satu perangkat mempertahankan satu key sampai masa aktif 24 jam habis.
+   if(rec && rec.expires>now && rec.device===dev){
+     showRecord(rec);
+     $('expiry').textContent='Key perangkat ini masih aktif sampai: '+new Date(rec.expires).toLocaleString('id-ID');
+     $('loadsub').textContent='Key aktif ditemukan. Tidak membuat key kedua.';
+   }else{
+     rec={key:randomKey(),created:now,expires:now+24*60*60*1000,device:dev};
+     localStorage.setItem(KEY_STORE,JSON.stringify(rec));
+     showRecord(rec);
+     $('loadsub').textContent='Key acak baru berhasil dibuat!';
+   }
+   setTimeout(()=>{
+     $('loading').classList.remove('show');
+     btn.disabled=false;
+     btn.textContent='KEY AKTIF';
+   },650);
+ },1800);
+}
+$('get').onclick=issueKey;
+$('copy').onclick=async()=>{
+ const rec=readRecord();
+ if(!rec || rec.expires<=Date.now()){
+   $('expiry').textContent='Key sudah expired. Tekan GET KEY untuk membuat key baru.';
+   return;
+ }
+ try{await navigator.clipboard.writeText(rec.key);$('copy').textContent='KEY COPIED ✓'}
+ catch(e){$('copy').textContent='Pilih dan salin key di atas'}
+};
+// Tampilkan key aktif yang sudah ada; jangan menerbitkan key otomatis saat halaman dibuka.
+const existing=readRecord();
+if(existing && existing.expires>Date.now() && existing.device===deviceId()) showRecord(existing);
+</script></body></html>
